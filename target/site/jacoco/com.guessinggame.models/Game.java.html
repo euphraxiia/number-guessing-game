@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Game.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.models</a> &gt; <span class="el_source">Game.java</span></div><h1>Game.java</h1><pre class="source lang-java linenums">package com.guessinggame.models;
+
+import com.guessinggame.exceptions.InvalidRangeException;
+
+import java.time.Instant;
+import java.util.Objects;
+
+public final class Game {
+    public static final int DEFAULT_HINT_LIMIT = 3;
+
+    private final Difficulty difficulty;
+    private final int targetNumber;
+    private final int hintLimit;
+    private final GameSession session;
+
+    public Game(Difficulty difficulty, int targetNumber) {
+<span class="fc" id="L17">        this(difficulty, targetNumber, DEFAULT_HINT_LIMIT);</span>
+<span class="fc" id="L18">    }</span>
+
+<span class="fc" id="L20">    public Game(Difficulty difficulty, int targetNumber, int hintLimit) {</span>
+<span class="fc" id="L21">        this.difficulty = Objects.requireNonNull(difficulty, &quot;difficulty&quot;);</span>
+<span class="fc" id="L22">        this.targetNumber = targetNumber;</span>
+<span class="fc" id="L23">        this.hintLimit = hintLimit;</span>
+
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if (difficulty.getMin() &gt; difficulty.getMax()) {</span>
+<span class="nc" id="L26">            throw new InvalidRangeException(&quot;Min cannot be bigger than max&quot;);</span>
+        }
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        if (targetNumber &lt; difficulty.getMin() || targetNumber &gt; difficulty.getMax()) {</span>
+<span class="fc" id="L29">            throw new InvalidRangeException(&quot;Target must be inside the difficulty range&quot;);</span>
+        }
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        if (hintLimit &lt; 0) {</span>
+<span class="nc" id="L32">            throw new IllegalArgumentException(&quot;hintLimit must be 0 or bigger&quot;);</span>
+        }
+
+<span class="fc" id="L35">        this.session = new GameSession(difficulty, targetNumber, difficulty.getMaxAttempts(), Instant.now());</span>
+<span class="fc" id="L36">    }</span>
+
+    /**
+     * Current game session data
+     * @return session
+     */
+    public GameSession getSession() {
+<span class="fc" id="L43">        return session;</span>
+    }
+
+    public Difficulty getDifficulty() {
+<span class="nc" id="L47">        return difficulty;</span>
+    }
+
+    public int getTargetNumber() {
+<span class="nc" id="L51">        return targetNumber;</span>
+    }
+
+    public int getHintLimit() {
+<span class="nc" id="L55">        return hintLimit;</span>
+    }
+
+    public boolean canUseHint() {
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        return session.getHintsUsed() &lt; hintLimit;</span>
+    }
+
+    public void useHint() {
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (!canUseHint()) {</span>
+<span class="nc" id="L64">            return;</span>
+        }
+<span class="nc" id="L66">        session.incrementHintsUsed();</span>
+<span class="nc" id="L67">    }</span>
+
+    public GuessResult makeGuess(int guess) {
+        // This check shows edge case handling before we waste an attempt
+<span class="pc bpc" id="L71" title="1 of 4 branches missed.">        if (guess &lt; difficulty.getMin() || guess &gt; difficulty.getMax()) {</span>
+<span class="fc" id="L72">            return GuessResult.OUT_OF_RANGE;</span>
+        }
+
+<span class="fc" id="L75">        session.addGuess(guess);</span>
+
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (guess == targetNumber) {</span>
+<span class="fc" id="L78">            return GuessResult.CORRECT;</span>
+        }
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        return guess &lt; targetNumber ? GuessResult.TOO_LOW : GuessResult.TOO_HIGH;</span>
+    }
+
+    public int attemptsRemaining() {
+<span class="fc" id="L85">        return difficulty.getMaxAttempts() - session.getAttemptsUsed();</span>
+    }
+
+    public boolean hasAttemptsLeft() {
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        return session.getAttemptsUsed() &lt; difficulty.getMaxAttempts();</span>
+    }
+
+    /**
+     * Optimal worst case guesses using binary search idea
+     * @return max guesses for an optimal strategy
+     */
+    public int optimalWorstCaseGuesses() {
+<span class="fc" id="L97">        int size = difficulty.rangeSize();</span>
+<span class="fc" id="L98">        int guesses = 0;</span>
+<span class="fc" id="L99">        int remaining = size;</span>
+
+        // This loop demonstrates the binary search idea without doing full search
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        while (remaining &gt; 0) {</span>
+<span class="fc" id="L103">            guesses++;</span>
+<span class="fc" id="L104">            remaining = remaining / 2;</span>
+        }
+<span class="fc" id="L106">        return guesses;</span>
+    }
+
+    public int distanceFromTarget(int guess) {
+<span class="fc" id="L110">        return Math.abs(targetNumber - guess);</span>
+    }
+
+    public Proximity proximityForGuess(int guess) {
+<span class="fc" id="L114">        int range = difficulty.rangeSize();</span>
+<span class="fc" id="L115">        int diff = distanceFromTarget(guess);</span>
+
+        // Thresholds scale with difficulty range
+<span class="fc" id="L118">        double ratio = (double) diff / (double) range;</span>
+<span class="pc bpc" id="L119" title="1 of 2 branches missed.">        if (ratio == 0.0) {</span>
+<span class="fc" id="L120">            return Proximity.EXACT;</span>
+        }
+<span class="nc bnc" id="L122" title="All 2 branches missed.">        if (ratio &lt;= 0.02) {</span>
+<span class="nc" id="L123">            return Proximity.VERY_CLOSE;</span>
+        }
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (ratio &lt;= 0.07) {</span>
+<span class="nc" id="L126">            return Proximity.CLOSE;</span>
+        }
+<span class="nc bnc" id="L128" title="All 2 branches missed.">        if (ratio &lt;= 0.20) {</span>
+<span class="nc" id="L129">            return Proximity.FAR;</span>
+        }
+<span class="nc" id="L131">        return Proximity.VERY_FAR;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

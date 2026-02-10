@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.models</a> &gt; <span class="el_source">GameSession.java</span></div><h1>GameSession.java</h1><pre class="source lang-java linenums">package com.guessinggame.models;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
+public final class GameSession {
+    private final Difficulty difficulty;
+    private final int targetNumber;
+    private final int maxAttempts;
+    private final Instant startTime;
+
+    private Instant endTime;
+    private boolean won;
+    private boolean gaveUp;
+    private int hintsUsed;
+<span class="fc" id="L20">    private final List&lt;Integer&gt; guesses = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L21">    private final List&lt;AchievementType&gt; achievements = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L23">    public GameSession(Difficulty difficulty, int targetNumber, int maxAttempts, Instant startTime) {</span>
+<span class="fc" id="L24">        this.difficulty = Objects.requireNonNull(difficulty, &quot;difficulty&quot;);</span>
+<span class="fc" id="L25">        this.targetNumber = targetNumber;</span>
+<span class="fc" id="L26">        this.maxAttempts = maxAttempts;</span>
+<span class="fc" id="L27">        this.startTime = Objects.requireNonNull(startTime, &quot;startTime&quot;);</span>
+<span class="fc" id="L28">    }</span>
+
+    /**
+     * Difficulty used for this session
+     * @return difficulty
+     */
+    public Difficulty getDifficulty() {
+<span class="nc" id="L35">        return difficulty;</span>
+    }
+
+    public int getTargetNumber() {
+<span class="nc" id="L39">        return targetNumber;</span>
+    }
+
+    public int getMaxAttempts() {
+<span class="fc" id="L43">        return maxAttempts;</span>
+    }
+
+    public Instant getStartTime() {
+<span class="nc" id="L47">        return startTime;</span>
+    }
+
+    public Instant getEndTime() {
+<span class="nc" id="L51">        return endTime;</span>
+    }
+
+    public boolean isWon() {
+<span class="fc" id="L55">        return won;</span>
+    }
+
+    public boolean isGaveUp() {
+<span class="nc" id="L59">        return gaveUp;</span>
+    }
+
+    public int getHintsUsed() {
+<span class="fc" id="L63">        return hintsUsed;</span>
+    }
+
+    public int getAttemptsUsed() {
+<span class="fc" id="L67">        return guesses.size();</span>
+    }
+
+    public List&lt;Integer&gt; getGuesses() {
+<span class="nc" id="L71">        return Collections.unmodifiableList(guesses);</span>
+    }
+
+    public List&lt;AchievementType&gt; getAchievements() {
+<span class="fc" id="L75">        return Collections.unmodifiableList(achievements);</span>
+    }
+
+    public void addGuess(int guess) {
+<span class="fc" id="L79">        guesses.add(guess);</span>
+<span class="fc" id="L80">    }</span>
+
+    public void incrementHintsUsed() {
+<span class="nc" id="L83">        hintsUsed++;</span>
+<span class="nc" id="L84">    }</span>
+
+    public void markWon() {
+<span class="fc" id="L87">        won = true;</span>
+<span class="fc" id="L88">    }</span>
+
+    public void markGaveUp() {
+<span class="nc" id="L91">        gaveUp = true;</span>
+<span class="nc" id="L92">    }</span>
+
+    public void addAchievement(AchievementType type) {
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (!achievements.contains(type)) {</span>
+<span class="fc" id="L96">            achievements.add(type);</span>
+        }
+<span class="fc" id="L98">    }</span>
+
+    public void end(Instant endTime) {
+<span class="fc" id="L101">        this.endTime = Objects.requireNonNull(endTime, &quot;endTime&quot;);</span>
+<span class="fc" id="L102">    }</span>
+
+    /**
+     * Duration for this session in seconds
+     * @return seconds or 0 if not ended yet
+     */
+    public long durationSeconds() {
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        if (endTime == null) {</span>
+<span class="nc" id="L110">            return 0L;</span>
+        }
+<span class="fc" id="L112">        return Duration.between(startTime, endTime).toSeconds();</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

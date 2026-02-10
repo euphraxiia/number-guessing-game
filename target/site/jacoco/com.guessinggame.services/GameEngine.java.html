@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.services</a> &gt; <span class="el_source">GameEngine.java</span></div><h1>GameEngine.java</h1><pre class="source lang-java linenums">package com.guessinggame.services;
+
+import com.guessinggame.models.AchievementType;
+import com.guessinggame.models.Difficulty;
+import com.guessinggame.models.Game;
+import com.guessinggame.models.GameSession;
+import com.guessinggame.models.GuessResult;
+import com.guessinggame.models.LeaderboardEntry;
+import com.guessinggame.models.Player;
+import com.guessinggame.models.Proximity;
+import com.guessinggame.utils.ColoredConsole;
+import com.guessinggame.utils.InputValidator;
+import com.guessinggame.utils.MenuDisplay;
+
+import java.time.Instant;
+import java.util.Scanner;
+
+public final class GameEngine {
+    private final Scanner scanner;
+    private final RandomNumberGenerator rng;
+    private final StatisticsService statisticsService;
+    private final LeaderboardService leaderboardService;
+    private final Player player;
+
+    public GameEngine(Scanner scanner,
+                      RandomNumberGenerator rng,
+                      StatisticsService statisticsService,
+                      LeaderboardService leaderboardService,
+<span class="fc" id="L29">                      Player player) {</span>
+<span class="fc" id="L30">        this.scanner = scanner;</span>
+<span class="fc" id="L31">        this.rng = rng;</span>
+<span class="fc" id="L32">        this.statisticsService = statisticsService;</span>
+<span class="fc" id="L33">        this.leaderboardService = leaderboardService;</span>
+<span class="fc" id="L34">        this.player = player;</span>
+<span class="fc" id="L35">    }</span>
+
+    /**
+     * Runs the menu loop for the program
+     */
+    public void run() {
+<span class="fc" id="L41">        boolean running = true;</span>
+
+        // While loop suits a main menu that repeats until quit
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        while (running) {</span>
+<span class="fc" id="L45">            int choice = MenuDisplay.promptMainMenu(scanner);</span>
+<span class="pc bpc" id="L46" title="3 of 5 branches missed.">            switch (choice) {</span>
+<span class="fc" id="L47">                case 1 -&gt; playLoop();</span>
+<span class="nc" id="L48">                case 2 -&gt; showLeaderboard();</span>
+<span class="nc" id="L49">                case 3 -&gt; showStatistics();</span>
+<span class="fc" id="L50">                case 4 -&gt; running = false;</span>
+<span class="nc" id="L51">                default -&gt; System.out.println(ColoredConsole.red(&quot;Invalid choice&quot;));</span>
+            }
+<span class="fc" id="L53">        }</span>
+
+<span class="fc" id="L55">        leaderboardService.save();</span>
+<span class="fc" id="L56">        System.out.println();</span>
+<span class="fc" id="L57">        System.out.println(&quot;Cheers &quot; + player.getName() + &quot; thanks for playing&quot;);</span>
+<span class="fc" id="L58">    }</span>
+
+    private void playLoop() {
+<span class="fc" id="L61">        boolean playAgain = true;</span>
+
+        // This while loop demonstrates game continuation across sessions
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        while (playAgain) {</span>
+<span class="fc" id="L65">            Difficulty difficulty = MenuDisplay.promptForDifficulty(scanner);</span>
+<span class="fc" id="L66">            playSingleGame(difficulty);</span>
+<span class="fc" id="L67">            playAgain = MenuDisplay.promptPlayAgain(scanner);</span>
+<span class="fc" id="L68">        }</span>
+<span class="fc" id="L69">    }</span>
+
+    private void playSingleGame(Difficulty difficulty) {
+<span class="fc" id="L72">        int target = rng.nextIntInclusive(difficulty.getMin(), difficulty.getMax());</span>
+<span class="fc" id="L73">        Game game = new Game(difficulty, target);</span>
+<span class="fc" id="L74">        GameSession session = game.getSession();</span>
+
+<span class="fc" id="L76">        System.out.println();</span>
+<span class="fc" id="L77">        System.out.println(&quot;I picked a number between &quot; + difficulty.getMin() + &quot; and &quot; + difficulty.getMax());</span>
+<span class="fc" id="L78">        System.out.println(&quot;You have &quot; + difficulty.getMaxAttempts() + &quot; attempts&quot;);</span>
+<span class="fc" id="L79">        System.out.println(&quot;Type &quot; + ColoredConsole.yellow(&quot;H&quot;) + &quot; for hint or &quot; + ColoredConsole.yellow(&quot;G&quot;) + &quot; to give up&quot;);</span>
+<span class="fc" id="L80">        System.out.println(&quot;Binary search idea says worst case you need &quot; + game.optimalWorstCaseGuesses() + &quot; guesses with perfect play&quot;);</span>
+<span class="fc" id="L81">        System.out.println();</span>
+
+        // For loop suits attempt counting because the number of attempts is fixed per difficulty
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        for (int attempt = 1; attempt &lt;= difficulty.getMaxAttempts(); attempt++) {</span>
+<span class="fc" id="L85">            System.out.println(progressBar(attempt - 1, difficulty.getMaxAttempts()));</span>
+<span class="fc" id="L86">            System.out.println(&quot;Attempt &quot; + attempt + &quot; of &quot; + difficulty.getMaxAttempts());</span>
+
+            String raw;
+            do {
+<span class="fc" id="L90">                System.out.print(&quot;Your guess: &quot;);</span>
+<span class="fc" id="L91">                raw = scanner.nextLine().trim();</span>
+
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">                if (InputValidator.isHintCommand(raw)) {</span>
+<span class="nc" id="L94">                    handleHint(game);</span>
+<span class="nc" id="L95">                    raw = &quot;&quot;;</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">                } else if (InputValidator.isGiveUpCommand(raw)) {</span>
+<span class="nc" id="L97">                    session.markGaveUp();</span>
+<span class="nc" id="L98">                    endSession(session, false);</span>
+<span class="nc" id="L99">                    player.recordLoss();</span>
+<span class="nc" id="L100">                    System.out.println(ColoredConsole.red(&quot;You gave up&quot;));</span>
+<span class="nc" id="L101">                    System.out.println(&quot;The number was &quot; + game.getTargetNumber());</span>
+<span class="nc" id="L102">                    afterGame(session);</span>
+<span class="nc" id="L103">                    return;</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">                } else if (!InputValidator.isInteger(raw)) {</span>
+<span class="nc" id="L105">                    System.out.println(ColoredConsole.red(&quot;Please enter a number or H or G&quot;));</span>
+<span class="nc" id="L106">                    raw = &quot;&quot;;</span>
+                }
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">            } while (raw.isEmpty());</span>
+
+<span class="fc" id="L110">            int guess = Integer.parseInt(raw);</span>
+<span class="fc" id="L111">            GuessResult result = game.makeGuess(guess);</span>
+
+            // Continue keeps the attempt count fair when guess is outside the range
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">            if (result == GuessResult.OUT_OF_RANGE) {</span>
+<span class="nc" id="L115">                System.out.println(ColoredConsole.red(&quot;Out of range &quot; + difficulty.getMin() + &quot; to &quot; + difficulty.getMax()));</span>
+<span class="nc" id="L116">                attempt--;</span>
+<span class="nc" id="L117">                continue;</span>
+            }
+
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            if (result == GuessResult.CORRECT) {</span>
+<span class="fc" id="L121">                session.markWon();</span>
+<span class="fc" id="L122">                endSession(session, true);</span>
+<span class="fc" id="L123">                player.recordWin();</span>
+<span class="fc" id="L124">                System.out.println(ColoredConsole.green(winArt()));</span>
+<span class="fc" id="L125">                System.out.println(ColoredConsole.green(&quot;Correct you got it in &quot; + session.getAttemptsUsed() + &quot; guesses&quot;));</span>
+
+<span class="fc" id="L127">                leaderboardService.recordWin(difficulty, player.getName(), session.getAttemptsUsed(), session.durationSeconds());</span>
+<span class="fc" id="L128">                leaderboardService.save();</span>
+
+<span class="fc" id="L130">                awardAchievements(session);</span>
+<span class="fc" id="L131">                afterGame(session);</span>
+<span class="fc" id="L132">                return;</span>
+            }
+
+<span class="nc bnc" id="L135" title="All 2 branches missed.">            String hiLo = (result == GuessResult.TOO_LOW) ? &quot;Too low&quot; : &quot;Too high&quot;;</span>
+<span class="nc" id="L136">            Proximity proximity = game.proximityForGuess(guess);</span>
+<span class="nc" id="L137">            System.out.println(ColoredConsole.yellow(hiLo + &quot; and you are &quot; + proximityLabel(proximity)));</span>
+        }
+
+<span class="nc" id="L140">        endSession(session, false);</span>
+<span class="nc" id="L141">        player.recordLoss();</span>
+<span class="nc" id="L142">        System.out.println(ColoredConsole.red(lossArt()));</span>
+<span class="nc" id="L143">        System.out.println(ColoredConsole.red(&quot;No attempts left&quot;));</span>
+<span class="nc" id="L144">        System.out.println(&quot;The number was &quot; + game.getTargetNumber());</span>
+<span class="nc" id="L145">        afterGame(session);</span>
+<span class="nc" id="L146">    }</span>
+
+    private void handleHint(Game game) {
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (!game.canUseHint()) {</span>
+<span class="nc" id="L150">            System.out.println(ColoredConsole.red(&quot;No hints left&quot;));</span>
+<span class="nc" id="L151">            return;</span>
+        }
+
+<span class="nc" id="L154">        game.useHint();</span>
+<span class="nc" id="L155">        int min = game.getDifficulty().getMin();</span>
+<span class="nc" id="L156">        int max = game.getDifficulty().getMax();</span>
+<span class="nc" id="L157">        int mid = (min + max) / 2;</span>
+
+        // Ternary operator keeps hint output compact
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        String hint = game.getTargetNumber() &lt;= mid ? &quot;Try lower half first&quot; : &quot;Try upper half first&quot;;</span>
+<span class="nc" id="L161">        int left = game.getHintLimit() - game.getSession().getHintsUsed();</span>
+<span class="nc" id="L162">        System.out.println(ColoredConsole.cyan(&quot;Hint: &quot; + hint + &quot; | hints left: &quot; + left));</span>
+<span class="nc" id="L163">    }</span>
+
+    private void endSession(GameSession session, boolean won) {
+<span class="fc" id="L166">        session.end(Instant.now());</span>
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        if (won) {</span>
+<span class="fc" id="L168">            session.markWon();</span>
+        }
+<span class="fc" id="L170">        statisticsService.addSession(session);</span>
+<span class="fc" id="L171">    }</span>
+
+    private void awardAchievements(GameSession session) {
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">        if (!session.isWon()) {</span>
+<span class="nc" id="L175">            return;</span>
+        }
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">        if (session.getAttemptsUsed() == 1) {</span>
+<span class="fc" id="L178">            session.addAchievement(AchievementType.FIRST_GUESS_WIN);</span>
+        }
+<span class="pc bpc" id="L180" title="1 of 2 branches missed.">        if (session.getMaxAttempts() - session.getAttemptsUsed() == 1) {</span>
+<span class="nc" id="L181">            session.addAchievement(AchievementType.WON_WITH_ONE_ATTEMPT_LEFT);</span>
+        }
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (session.getHintsUsed() == 0) {</span>
+<span class="fc" id="L184">            session.addAchievement(AchievementType.WON_WITHOUT_HINTS);</span>
+        }
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (player.getCurrentWinStreak() &gt;= 3) {</span>
+<span class="nc" id="L187">            session.addAchievement(AchievementType.PERFECT_STREAK_3);</span>
+        }
+<span class="fc" id="L189">    }</span>
+
+    private void afterGame(GameSession session) {
+<span class="fc" id="L192">        System.out.println();</span>
+<span class="fc" id="L193">        System.out.println(&quot;Time: &quot; + session.durationSeconds() + &quot; seconds&quot;);</span>
+<span class="fc" id="L194">        System.out.println(&quot;Hints used: &quot; + session.getHintsUsed() + &quot; of &quot; + Game.DEFAULT_HINT_LIMIT);</span>
+
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">        if (!session.getAchievements().isEmpty()) {</span>
+<span class="fc" id="L197">            System.out.println();</span>
+<span class="fc" id="L198">            System.out.println(ColoredConsole.cyan(&quot;Achievements&quot;));</span>
+<span class="fc bfc" id="L199" title="All 2 branches covered.">            for (AchievementType a : session.getAchievements()) {</span>
+<span class="fc" id="L200">                System.out.println(&quot;- &quot; + a);</span>
+<span class="fc" id="L201">            }</span>
+        }
+<span class="fc" id="L203">    }</span>
+
+    private void showLeaderboard() {
+<span class="nc" id="L206">        System.out.println();</span>
+<span class="nc" id="L207">        System.out.println(ColoredConsole.cyan(&quot;Leaderboard&quot;));</span>
+
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        for (Difficulty difficulty : Difficulty.values()) {</span>
+<span class="nc" id="L210">            System.out.println();</span>
+<span class="nc" id="L211">            System.out.println(difficulty + &quot; top &quot; + LeaderboardService.MAX_ENTRIES);</span>
+<span class="nc" id="L212">            LeaderboardEntry[] board = leaderboardService.getBoard(difficulty);</span>
+
+            // For loop works for fixed top 10 display
+<span class="nc bnc" id="L215" title="All 2 branches missed.">            for (int i = 0; i &lt; board.length; i++) {</span>
+<span class="nc" id="L216">                LeaderboardEntry entry = board[i];</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">                if (entry == null) {</span>
+                    // Break shows loop control when we hit the end of filled slots
+<span class="nc" id="L219">                    break;</span>
+                }
+<span class="nc" id="L221">                System.out.println((i + 1) + &quot;) &quot; + entry.getPlayerName()</span>
+<span class="nc" id="L222">                        + &quot; | attempts: &quot; + entry.getAttempts()</span>
+<span class="nc" id="L223">                        + &quot; | time: &quot; + entry.getSeconds() + &quot;s&quot;</span>
+<span class="nc" id="L224">                        + &quot; | &quot; + entry.getDateTime());</span>
+            }
+        }
+<span class="nc" id="L227">    }</span>
+
+    private void showStatistics() {
+<span class="nc" id="L230">        System.out.println();</span>
+<span class="nc" id="L231">        System.out.println(ColoredConsole.cyan(&quot;Statistics dashboard&quot;));</span>
+<span class="nc" id="L232">        System.out.println(&quot;Player: &quot; + player.getName());</span>
+<span class="nc" id="L233">        System.out.println(&quot;Games played: &quot; + statisticsService.gamesPlayed());</span>
+<span class="nc" id="L234">        System.out.println(&quot;Won: &quot; + statisticsService.gamesWon() + &quot; | Lost: &quot; + statisticsService.gamesLost());</span>
+<span class="nc" id="L235">        System.out.printf(&quot;Win rate: %.1f%%%n&quot;, statisticsService.winRate() * 100.0);</span>
+<span class="nc" id="L236">        System.out.println(&quot;Best streak: &quot; + player.getBestWinStreak());</span>
+
+<span class="nc" id="L238">        statisticsService.averageAttemptsForWins().ifPresentOrElse(</span>
+<span class="nc" id="L239">                avg -&gt; System.out.printf(&quot;Average attempts (wins): %.2f%n&quot;, avg),</span>
+<span class="nc" id="L240">                () -&gt; System.out.println(&quot;Average attempts (wins): n/a&quot;)</span>
+        );
+<span class="nc" id="L242">        statisticsService.averageSecondsForWins().ifPresentOrElse(</span>
+<span class="nc" id="L243">                avg -&gt; System.out.printf(&quot;Average time (wins): %.2f seconds%n&quot;, avg),</span>
+<span class="nc" id="L244">                () -&gt; System.out.println(&quot;Average time (wins): n/a&quot;)</span>
+        );
+<span class="nc" id="L246">        System.out.printf(&quot;Median attempts (wins): %.2f%n&quot;, statisticsService.medianAttemptsForWins());</span>
+
+<span class="nc" id="L248">        System.out.println();</span>
+<span class="nc" id="L249">        String export = InputValidator.readNonEmptyLine(scanner, &quot;Export history to CSV (y/n): &quot;);</span>
+<span class="nc bnc" id="L250" title="All 4 branches missed.">        if (export.equalsIgnoreCase(&quot;y&quot;) || export.equalsIgnoreCase(&quot;yes&quot;)) {</span>
+<span class="nc" id="L251">            statisticsService.exportHistoryToCsv(java.nio.file.Path.of(&quot;game-history.csv&quot;));</span>
+<span class="nc" id="L252">            System.out.println(ColoredConsole.green(&quot;Saved game-history.csv&quot;));</span>
+        }
+<span class="nc" id="L254">    }</span>
+
+    private String proximityLabel(Proximity proximity) {
+<span class="nc bnc" id="L257" title="All 5 branches missed.">        return switch (proximity) {</span>
+<span class="nc" id="L258">            case VERY_CLOSE -&gt; &quot;very close&quot;;</span>
+<span class="nc" id="L259">            case CLOSE -&gt; &quot;close&quot;;</span>
+<span class="nc" id="L260">            case FAR -&gt; &quot;far&quot;;</span>
+<span class="nc" id="L261">            case VERY_FAR -&gt; &quot;very far&quot;;</span>
+<span class="nc" id="L262">            case EXACT -&gt; &quot;exact&quot;;</span>
+        };
+    }
+
+    private String progressBar(int completed, int total) {
+<span class="fc" id="L267">        int width = 20;</span>
+<span class="fc" id="L268">        int filled = (int) Math.round(((double) completed / (double) total) * width);</span>
+<span class="fc" id="L269">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L270">        sb.append(&quot;[&quot;);</span>
+<span class="fc bfc" id="L271" title="All 2 branches covered.">        for (int i = 0; i &lt; width; i++) {</span>
+<span class="pc bpc" id="L272" title="1 of 2 branches missed.">            sb.append(i &lt; filled ? &quot;#&quot; : &quot;-&quot;);</span>
+        }
+<span class="fc" id="L274">        sb.append(&quot;]&quot;);</span>
+<span class="fc" id="L275">        return sb.toString();</span>
+    }
+
+    private String winArt() {
+<span class="fc" id="L279">        return &quot;&quot;&quot;</span>
+                 __   __
+                 \\ \\ / /
+                  \\ V /  You win
+                   \\_/
+                &quot;&quot;&quot;;
+    }
+
+    private String lossArt() {
+<span class="nc" id="L288">        return &quot;&quot;&quot;</span>
+                 ____
+                / __ \\
+               | |  | |  Game over
+               | |  | |
+               | |__| |
+                \\____/
+                &quot;&quot;&quot;;
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

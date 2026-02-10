@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Difficulty.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.models</a> &gt; <span class="el_source">Difficulty.java</span></div><h1>Difficulty.java</h1><pre class="source lang-java linenums">package com.guessinggame.models;
+
+/**
+ * Difficulty settings for the game
+ */
+<span class="fc" id="L6">public enum Difficulty {</span>
+<span class="fc" id="L7">    EASY(1, 50, 10),</span>
+<span class="fc" id="L8">    MEDIUM(1, 100, 7),</span>
+<span class="fc" id="L9">    HARD(1, 500, 10),</span>
+<span class="fc" id="L10">    EXPERT(1, 1000, 12);</span>
+
+    private final int min;
+    private final int max;
+    private final int maxAttempts;
+
+<span class="fc" id="L16">    Difficulty(int min, int max, int maxAttempts) {</span>
+<span class="fc" id="L17">        this.min = min;</span>
+<span class="fc" id="L18">        this.max = max;</span>
+<span class="fc" id="L19">        this.maxAttempts = maxAttempts;</span>
+<span class="fc" id="L20">    }</span>
+
+    /**
+     * Minimum possible target number
+     * @return min
+     */
+    public int getMin() {
+<span class="fc" id="L27">        return min;</span>
+    }
+
+    /**
+     * Maximum possible target number
+     * @return max
+     */
+    public int getMax() {
+<span class="fc" id="L35">        return max;</span>
+    }
+
+    /**
+     * Attempt limit for this difficulty
+     * @return max attempts
+     */
+    public int getMaxAttempts() {
+<span class="fc" id="L43">        return maxAttempts;</span>
+    }
+
+    /**
+     * Total size of the range including both ends
+     * @return range size
+     */
+    public int rangeSize() {
+<span class="fc" id="L51">        return (max - min) + 1;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatisticsService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.services</a> &gt; <span class="el_source">StatisticsService.java</span></div><h1>StatisticsService.java</h1><pre class="source lang-java linenums">package com.guessinggame.services;
+
+import com.guessinggame.models.Difficulty;
+import com.guessinggame.models.GameSession;
+
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.OptionalDouble;
+
+<span class="fc" id="L16">public final class StatisticsService {</span>
+<span class="fc" id="L17">    private final List&lt;GameSession&gt; history = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Adds a finished session to history
+     * @param session session
+     */
+    public void addSession(GameSession session) {
+<span class="fc" id="L24">        history.add(session);</span>
+<span class="fc" id="L25">    }</span>
+
+    public List&lt;GameSession&gt; getHistory() {
+<span class="nc" id="L28">        return List.copyOf(history);</span>
+    }
+
+    public int gamesPlayed() {
+<span class="fc" id="L32">        return history.size();</span>
+    }
+
+    public long gamesWon() {
+<span class="fc" id="L36">        return history.stream().filter(GameSession::isWon).count();</span>
+    }
+
+    public long gamesLost() {
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        return history.stream().filter(s -&gt; !s.isWon()).count();</span>
+    }
+
+    public double winRate() {
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">        if (history.isEmpty()) {</span>
+<span class="nc" id="L45">            return 0.0;</span>
+        }
+<span class="fc" id="L47">        return (double) gamesWon() / (double) history.size();</span>
+    }
+
+    public OptionalDouble averageAttemptsForWins() {
+<span class="fc" id="L51">        return history.stream()</span>
+<span class="fc" id="L52">                .filter(GameSession::isWon)</span>
+<span class="fc" id="L53">                .mapToInt(GameSession::getAttemptsUsed)</span>
+<span class="fc" id="L54">                .average();</span>
+    }
+
+    public OptionalDouble averageSecondsForWins() {
+<span class="nc" id="L58">        return history.stream()</span>
+<span class="nc" id="L59">                .filter(GameSession::isWon)</span>
+<span class="nc" id="L60">                .mapToLong(GameSession::durationSeconds)</span>
+<span class="nc" id="L61">                .average();</span>
+    }
+
+    public int bestAttempts(Difficulty difficulty) {
+<span class="nc" id="L65">        return history.stream()</span>
+<span class="nc bnc" id="L66" title="All 4 branches missed.">                .filter(s -&gt; s.isWon() &amp;&amp; s.getDifficulty() == difficulty)</span>
+<span class="nc" id="L67">                .min(Comparator.comparingInt(GameSession::getAttemptsUsed))</span>
+<span class="nc" id="L68">                .map(GameSession::getAttemptsUsed)</span>
+<span class="nc" id="L69">                .orElse(0);</span>
+    }
+
+    public double medianAttemptsForWins() {
+<span class="fc" id="L73">        int[] attempts = history.stream()</span>
+<span class="fc" id="L74">                .filter(GameSession::isWon)</span>
+<span class="fc" id="L75">                .mapToInt(GameSession::getAttemptsUsed)</span>
+<span class="fc" id="L76">                .sorted()</span>
+<span class="fc" id="L77">                .toArray();</span>
+
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (attempts.length == 0) {</span>
+<span class="nc" id="L80">            return 0.0;</span>
+        }
+
+        // This uses basic median logic to show an algorithm
+<span class="fc" id="L84">        int mid = attempts.length / 2;</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">        if (attempts.length % 2 == 1) {</span>
+<span class="fc" id="L86">            return attempts[mid];</span>
+        }
+<span class="nc" id="L88">        return (attempts[mid - 1] + attempts[mid]) / 2.0;</span>
+    }
+
+    /**
+     * Exports session history to CSV
+     * @param path output path
+     */
+    public void exportHistoryToCsv(Path path) {
+<span class="nc" id="L96">        try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {</span>
+<span class="nc" id="L97">            writer.write(&quot;difficulty,won,gaveUp,attemptsUsed,maxAttempts,seconds,hintsUsed&quot;);</span>
+<span class="nc" id="L98">            writer.newLine();</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">            for (GameSession s : history) {</span>
+<span class="nc" id="L100">                writer.write(s.getDifficulty()</span>
+<span class="nc" id="L101">                        + &quot;,&quot; + s.isWon()</span>
+<span class="nc" id="L102">                        + &quot;,&quot; + s.isGaveUp()</span>
+<span class="nc" id="L103">                        + &quot;,&quot; + s.getAttemptsUsed()</span>
+<span class="nc" id="L104">                        + &quot;,&quot; + s.getMaxAttempts()</span>
+<span class="nc" id="L105">                        + &quot;,&quot; + s.durationSeconds()</span>
+<span class="nc" id="L106">                        + &quot;,&quot; + s.getHintsUsed());</span>
+<span class="nc" id="L107">                writer.newLine();</span>
+<span class="nc" id="L108">            }</span>
+<span class="nc" id="L109">        } catch (IOException ignored) {</span>
+            // Export failures should not crash the game
+<span class="nc" id="L111">        }</span>
+<span class="nc" id="L112">    }</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

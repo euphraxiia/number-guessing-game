@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LeaderboardEntry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.models</a> &gt; <span class="el_source">LeaderboardEntry.java</span></div><h1>LeaderboardEntry.java</h1><pre class="source lang-java linenums">package com.guessinggame.models;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+public final class LeaderboardEntry {
+    private final Difficulty difficulty;
+    private final String playerName;
+    private final int attempts;
+    private final long seconds;
+    private final LocalDateTime dateTime;
+
+<span class="fc" id="L13">    public LeaderboardEntry(Difficulty difficulty, String playerName, int attempts, long seconds, LocalDateTime dateTime) {</span>
+<span class="fc" id="L14">        this.difficulty = Objects.requireNonNull(difficulty, &quot;difficulty&quot;);</span>
+<span class="fc" id="L15">        this.playerName = Objects.requireNonNull(playerName, &quot;playerName&quot;);</span>
+<span class="fc" id="L16">        this.attempts = attempts;</span>
+<span class="fc" id="L17">        this.seconds = seconds;</span>
+<span class="fc" id="L18">        this.dateTime = Objects.requireNonNull(dateTime, &quot;dateTime&quot;);</span>
+<span class="fc" id="L19">    }</span>
+
+    public Difficulty getDifficulty() {
+<span class="fc" id="L22">        return difficulty;</span>
+    }
+
+    public String getPlayerName() {
+<span class="fc" id="L26">        return playerName;</span>
+    }
+
+    public int getAttempts() {
+<span class="fc" id="L30">        return attempts;</span>
+    }
+
+    public long getSeconds() {
+<span class="fc" id="L34">        return seconds;</span>
+    }
+
+    public LocalDateTime getDateTime() {
+<span class="nc" id="L38">        return dateTime;</span>
+    }
+
+    public String toFileLine() {
+<span class="fc" id="L42">        return difficulty + &quot;|&quot; + playerName + &quot;|&quot; + attempts + &quot;|&quot; + seconds + &quot;|&quot; + dateTime;</span>
+    }
+
+    public static LeaderboardEntry fromFileLine(String line) {
+<span class="nc" id="L46">        String[] parts = line.split(&quot;\\|&quot;);</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (parts.length != 5) {</span>
+<span class="nc" id="L48">            return null;</span>
+        }
+<span class="nc" id="L50">        Difficulty difficulty = Difficulty.valueOf(parts[0].trim());</span>
+<span class="nc" id="L51">        String player = parts[1].trim();</span>
+<span class="nc" id="L52">        int attempts = Integer.parseInt(parts[2].trim());</span>
+<span class="nc" id="L53">        long seconds = Long.parseLong(parts[3].trim());</span>
+<span class="nc" id="L54">        LocalDateTime dateTime = LocalDateTime.parse(parts[4].trim());</span>
+<span class="nc" id="L55">        return new LeaderboardEntry(difficulty, player, attempts, seconds, dateTime);</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

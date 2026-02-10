@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ColoredConsole.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">number-guessing-game</a> &gt; <a href="index.source.html" class="el_package">com.guessinggame.utils</a> &gt; <span class="el_source">ColoredConsole.java</span></div><h1>ColoredConsole.java</h1><pre class="source lang-java linenums">package com.guessinggame.utils;
+
+public final class ColoredConsole {
+    private ColoredConsole() {
+    }
+
+    private static final String RESET = &quot;\u001B[0m&quot;;
+    private static final String GREEN = &quot;\u001B[32m&quot;;
+    private static final String RED = &quot;\u001B[31m&quot;;
+    private static final String YELLOW = &quot;\u001B[33m&quot;;
+    private static final String CYAN = &quot;\u001B[36m&quot;;
+
+    public static String green(String text) {
+<span class="fc" id="L14">        return GREEN + text + RESET;</span>
+    }
+
+    public static String red(String text) {
+<span class="fc" id="L18">        return RED + text + RESET;</span>
+    }
+
+    public static String yellow(String text) {
+<span class="fc" id="L22">        return YELLOW + text + RESET;</span>
+    }
+
+    public static String cyan(String text) {
+<span class="fc" id="L26">        return CYAN + text + RESET;</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
